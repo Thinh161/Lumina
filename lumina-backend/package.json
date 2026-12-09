@@ -1,7 +1,14 @@
 {
   "dependencies": {
     "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
     "express": "^5.2.1",
     "mysql2": "^3.22.3"
+  },
+  "scripts": {
+    "start": "node api.js"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

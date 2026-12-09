@@ -1,5 +1,4 @@
-DROP DATABASE IF EXISTS AppDocTruyen;
-CREATE DATABASE AppDocTruyen;
+CREATE DATABASE IF NOT EXISTS AppDocTruyen;
 USE AppDocTruyen;
 
 -- 1. Bảng Vai trò

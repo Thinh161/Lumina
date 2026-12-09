@@ -1,29 +1,33 @@
+require('dotenv').config();
+
 var express = require('express');
 var bodyParser = require("body-parser");
 var cors = require('cors');
 var mysql = require('mysql2'); //npm install mysql2
 var app = express();
-app.use(cors());
+var allowedOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : true }));
 app.use(bodyParser.json());
 
 // MYSQL Connection
 var con = mysql.createConnection({
-    host: "localhost",
-    port: "3306",
-    user: "root",
-    password: "admin123",
-    database: "AppDocTruyen"
+    host: process.env.DB_HOST || "127.0.0.1",
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER || "root",
+    password: process.env.DB_PASSWORD || "",
+    database: process.env.DB_NAME || "AppDocTruyen"
 });
 
 con.connect(function (err) {
-    if (err) throw err;
+    if (err) {
+        console.error("Unable to connect to MySQL:", err.message);
+        process.exit(1);
+    }
     console.log("Connected to AppDocTruyen Database!!!");
-    // Dọn bảng không dùng
-    con.query(`DROP TABLE IF EXISTS purchased_chapters`, (e) => { if (e) console.log('drop purchased_chapters:', e.message); });
-    con.query(`DROP TABLE IF EXISTS transactions`, (e) => { if (e) console.log('drop transactions:', e.message); });
-    con.query(`ALTER TABLE chapters DROP COLUMN is_vip`, (e) => {
-        if (e && !e.message.includes("check that column/key exists") && !e.message.includes("Can't DROP")) console.log('drop is_vip col:', e.message);
-    });
     con.query(`
         CREATE TABLE IF NOT EXISTS notifications (
             id INT AUTO_INCREMENT PRIMARY KEY,
@@ -119,6 +123,9 @@ con.connect(function (err) {
 });
 
 // ================= API ENDPOINTS =================
+app.get('/health', (req, res) => {
+    res.json({ status: 'ok' });
+});
 
 // 1. Đăng ký tài khoản (Register)
 app.post('/api/register', (req, res) => {
@@ -1233,6 +1240,7 @@ app.get('/api/author/:id/stats', (req, res) => {
 });
 
 // Server
-var server = app.listen(5555, "0.0.0.0", function () {
-    console.log("App listening at port 5555");
+var port = Number(process.env.PORT || 5555);
+var server = app.listen(port, "0.0.0.0", function () {
+    console.log(`App listening at port ${port}`);
 });
