@@ -217,7 +217,8 @@ const AdminDashboardScreen = ({ navigation }) => {
 		}, true
 	);
 
-	const displayedStories = storyFilter === 'pending' ? pendingStories : filteredStories;
+	const pendingStories = stories.pending || [];
+	const displayedStories = storyFilter === 'pending' ? pendingStories : (stories[storyFilter] || []);
 
 	const renderStory = ({ item }) => (
 		<View style={s.card}>
@@ -482,9 +483,9 @@ const AdminDashboardScreen = ({ navigation }) => {
 			{loading ? (
 				<View style={s.center}><ActivityIndicator size="large" color="#8B4513" /></View>
 			) : tab === 'stories' ? (
-				(stories[storyFilter] || []).length === 0
+				displayedStories.length === 0
 					? <View style={s.center}><MaterialIcons name="check-circle" size={52} color="#2E7D32" /><Text style={s.emptyText}>Không có truyện nào.</Text></View>
-					: <FlatList data={stories[storyFilter]} keyExtractor={i => String(i.id)} renderItem={renderStory} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#8B4513" />} />
+					: <FlatList data={displayedStories} keyExtractor={i => String(i.id)} renderItem={renderStory} contentContainerStyle={{ padding: 16 }} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#8B4513" />} />
 			) : tab === 'authors' ? (
 				(authorRequests || []).length === 0
 					? <View style={s.center}><MaterialIcons name="person-add-disabled" size={52} color="#EBEBEB" /><Text style={s.emptyText}>Không có yêu cầu tác giả nào.</Text></View>
